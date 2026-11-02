@@ -1,20 +1,29 @@
 [package]
-name = 'r_icechunk'
+name = "r_icechunk"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.95"
 publish = false
-version = '0.1.0'
-edition = '2021'
-rust-version = '1.65'
 
 [lib]
-crate-type = [ 'rlib', 'staticlib' ]
-name = 'r_icechunk'
+crate-type = ["rlib", "staticlib"]
+name = "r_icechunk"
 
 [[bin]]
-name = 'document'
-path = 'document.rs'
+name = "document"
+path = "document.rs"
 
 [dependencies]
-extendr-api = '*'
+extendr-api = "0.8"
+icechunk = { version = "2.3", default-features = false, features = ["object-store-fs"] }
+tokio = { version = "1", features = ["rt-multi-thread"] }
+
+[features]
+default = ["http", "s3"]
+azure = ["icechunk/object-store-azure"]
+gcs = ["icechunk/object-store-gcs"]
+http = ["icechunk/object-store-http"]
+s3 = ["icechunk/object-store-s3"]
 
 [profile.release]
 lto = true
