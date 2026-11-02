@@ -3,3 +3,8 @@
 ^src/rust/target$
 ^src/Makevars$
 ^src/Makevars\.win$
+^rv$
+^rv\.lock$
+^rproject\.toml$
+^\.Rprofile$
+^scratch$
