@@ -16,7 +16,8 @@ path = "document.rs"
 [dependencies]
 extendr-api = "0.8"
 icechunk = { version = "2.3", default-features = false, features = ["object-store-fs"] }
-tokio = { version = "1", features = ["rt-multi-thread"] }
+tokio = { version = "1", features = ["rt-multi-thread", "sync"] }
+futures = "0.3"
 
 [features]
 default = ["http", "s3"]

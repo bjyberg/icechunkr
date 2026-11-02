@@ -1,10 +1,7 @@
-// Ported from icechunk-python (icechunk v2.3.1):
-//   https://github.com/earth-mover/icechunk/blob/v2.3.1/icechunk-python/src/repository.rs
-// Porting a method: copy the inner block_on body, drop py.detach and the RwLock,
-// map errors with err(), keep the name.
-
+use crate::session::Session;
 use crate::{err, RT};
 use extendr_api::prelude::*;
+use icechunk::repository::VersionInfo;
 use icechunk::Repository as IcRepository;
 use std::path::Path;
 
@@ -35,6 +32,21 @@ impl Repository {
     fn list_tags(&self) -> Result<Vec<String>> {
         let t = RT.block_on(self.0.list_tags()).map_err(err)?;
         Ok(t.into_iter().collect())
+    }
+
+    /// Read-only session at the tip of `branch` or at `tag`. Give exactly one.
+    fn readonly_session(
+        &self,
+        #[default = "NULL"] branch: Option<String>,
+        #[default = "NULL"] tag: Option<String>,
+    ) -> Result<Session> {
+        let version = match (branch, tag) {
+            (Some(b), None) => VersionInfo::BranchTipRef(b),
+            (None, Some(t)) => VersionInfo::TagRef(t),
+            _ => return Err(err("give exactly one of `branch` or `tag`")),
+        };
+        let session = RT.block_on(self.0.readonly_session(&version)).map_err(err)?;
+        Ok(Session::new(session))
     }
 }
 

@@ -1612,6 +1612,7 @@ name = "r_icechunk"
 version = "0.1.0"
 dependencies = [
  "extendr-api",
+ "futures",
  "icechunk",
  "tokio",
 ]

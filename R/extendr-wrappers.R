@@ -23,6 +23,8 @@ Repository$list_branches <- function() .Call(wrap__Repository__list_branches, se
 
 Repository$list_tags <- function() .Call(wrap__Repository__list_tags, self)
 
+Repository$readonly_session <- function(branch = NULL, tag = NULL) .Call(wrap__Repository__readonly_session, self, branch, tag)
+
 #' @rdname Repository
 #' @usage NULL
 #' @export
@@ -30,5 +32,22 @@ Repository$list_tags <- function() .Call(wrap__Repository__list_tags, self)
 
 #' @export
 `[[.Repository` <- `$.Repository`
+
+#' @export
+Session <- new.env(parent = emptyenv())
+
+Session$get <- function(key) .Call(wrap__Session__get, self, key)
+
+Session$exists <- function(key) .Call(wrap__Session__exists, self, key)
+
+Session$list_dir <- function(prefix) .Call(wrap__Session__list_dir, self, prefix)
+
+#' @rdname Session
+#' @usage NULL
+#' @export
+`$.Session` <- function (self, name) { func <- Session[[name]]; environment(func) <- environment(); func }
+
+#' @export
+`[[.Session` <- `$.Session`
 
 # nolint end

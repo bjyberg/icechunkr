@@ -1,15 +1,16 @@
-// Ported from /based on icechunk-python (icechunk v2.3.1):
-//   https://github.com/earth-mover/icechunk/blob/v2.3.1/icechunk-python/src/lib.rs
-// File layout and method names follow upstream so changes map 1:1. The object
-// model does not where R is simpler: no Storage class (open takes a path/URL),
-// no py.detach (no GIL), no Arc<RwLock<..>> (single-threaded), no *_async twins,
-// no error enum (R only sees a message).
+// Port of icechunk-python (icechunk v2.3.1):
+//   https://github.com/earth-mover/icechunk/tree/v2.3.1/icechunk-python/src
+// Each file here matches the upstream file of the same name, and method names
+// match too, so changes map 1:1. To port a method: copy the inner block_on body,
+// drop py.detach and the RwLock, map errors with err(), keep the name.
+// Deviations are marked NOTE: in place.
 
 use extendr_api::prelude::*;
 use std::sync::LazyLock;
 use tokio::runtime::Runtime;
 
 mod repository;
+mod session;
 
 // icechunk is async and R is not: one shared runtime, every call block_on()s it.
 pub(crate) static RT: LazyLock<Runtime> =
@@ -23,4 +24,5 @@ pub(crate) fn err(e: impl std::fmt::Display) -> Error {
 extendr_module! {
     mod icechunkr;
     use repository;
+    use session;
 }
