@@ -1,4 +1,3 @@
-
 [project]
 name = "icechunkr"
 r_version = "4.6"
@@ -9,19 +8,14 @@ r_version = "4.6"
 # The alias is only used in this file if you want to specifically require a dependency to come from a certain repository.
 # Example: { alias = "PPM", url = "https://packagemanager.posit.co/cran/latest" },
 repositories = [
-    { alias = "PPM", url = "https://packagemanager.posit.co/cran/latest" },
-
+  { alias = "PPM", url = "https://packagemanager.posit.co/cran/latest" },
 ]
 
-# A list of packages to install and any additional configuration
-# Examples:
-    # "dplyr",
-    # {name = "dplyr", repository = "CRAN"},
-    # {name = "dplyr", git = "https://github.com/tidyverse/dplyr.git", tag = "v1.1.4"},
 dependencies = [
-    "rextendr",
-    "usethis",
-    "pkgload",
-    "roxygen2",
-    "testthat",
+  "rextendr",
+  "usethis",
+  "pkgload",
+  "roxygen2",
+  "testthat",
+  "devtools",
 ]
