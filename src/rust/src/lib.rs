@@ -11,6 +11,7 @@ use tokio::runtime::Runtime;
 
 mod repository;
 mod session;
+mod storage;
 
 // icechunk is async and R is not: one shared runtime, every call block_on()s it.
 pub(crate) static RT: LazyLock<Runtime> =

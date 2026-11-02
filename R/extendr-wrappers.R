@@ -17,7 +17,7 @@ NULL
 #' @export
 Repository <- new.env(parent = emptyenv())
 
-Repository$open <- function(path) .Call(wrap__Repository__open, path)
+Repository$open <- function(path, region = NULL, endpoint = NULL, anonymous = FALSE) .Call(wrap__Repository__open, path, region, endpoint, anonymous)
 
 Repository$list_branches <- function() .Call(wrap__Repository__list_branches, self)
 

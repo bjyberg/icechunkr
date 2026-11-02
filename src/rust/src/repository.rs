@@ -1,9 +1,9 @@
 use crate::session::Session;
+use crate::storage::from_url;
 use crate::{err, RT};
 use extendr_api::prelude::*;
 use icechunk::repository::VersionInfo;
 use icechunk::Repository as IcRepository;
-use std::path::Path;
 
 /// A versioned icechunk repository.
 #[extendr]
@@ -12,12 +12,15 @@ pub(crate) struct Repository(IcRepository);
 /// @export
 #[extendr]
 impl Repository {
-    /// Open an existing repository at a local directory.
-    // NOTE: python goes through a Storage object; here open builds it from the path.
-    fn open(path: &str) -> Result<Self> {
-        let storage = RT
-            .block_on(icechunk::new_local_filesystem_storage(Path::new(path)))
-            .map_err(err)?;
+    /// Open an existing repository from a local directory or a URL
+    /// Cloud credentials come from the environment unless `anonymous`.
+    fn open(
+        path: &str,
+        #[default = "NULL"] region: Option<String>,
+        #[default = "NULL"] endpoint: Option<String>,
+        #[default = "FALSE"] anonymous: bool,
+    ) -> Result<Self> {
+        let storage = from_url(path, region, endpoint, anonymous)?;
         let repo = RT.block_on(IcRepository::open(storage).execute()).map_err(err)?;
         Ok(Self(repo))
     }

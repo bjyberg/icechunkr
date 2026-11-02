@@ -1,4 +1,4 @@
-// NOTE: upstream splits Session and Store (store.rs) because zarr-python needs a
+// NOTE: python version splits Session and Store (store.rs) because zarr-python needs a
 // Store object. Here the key methods live on Session; icechunk::Store wraps the session.
 
 use crate::{err, RT};

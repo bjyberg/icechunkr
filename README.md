@@ -8,9 +8,11 @@ R bindings to [icechunk](https://icechunk.io). Store and versioning only; array 
 the R Zarr packages.
 
 ```r
-r <- Repository$open("/data/my-repo")
+r <- Repository$open("/data/my-repo")            # or s3://, gs://, az://account/container/, https://
 r$list_branches()
-r$list_tags()
+s <- r$readonly_session(branch = "main")         # or tag = "v1"
+s$list_dir("")
+s$get("temp/zarr.json")                          # raw bytes, NULL if missing
 ```
 
 ## Design

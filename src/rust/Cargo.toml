@@ -20,11 +20,11 @@ tokio = { version = "1", features = ["rt-multi-thread", "sync"] }
 futures = "0.3"
 
 [features]
-default = ["http", "s3"]
-azure = ["icechunk/object-store-azure"]
-gcs = ["icechunk/object-store-gcs"]
-http = ["icechunk/object-store-http"]
+default = ["s3", "gcs", "azure", "http"]
 s3 = ["icechunk/object-store-s3"]
+gcs = ["icechunk/object-store-gcs"]
+azure = ["icechunk/object-store-azure"]
+http = ["icechunk/object-store-http"]
 
 [profile.release]
 lto = true
