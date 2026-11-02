@@ -29,3 +29,10 @@ http = ["icechunk/object-store-http"]
 [profile.release]
 lto = true
 codegen-units = 1
+
+# Keep target/ small: no debuginfo for deps, line tables only for our code.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
