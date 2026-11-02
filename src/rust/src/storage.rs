@@ -16,13 +16,9 @@ pub(crate) fn from_url(
     anonymous: bool,
 ) -> Result<ObjectStore> {
     match path.split_once("://") {
-        #[cfg(feature = "s3")]
         Some(("s3", rest)) => s3_storage(rest, region, endpoint, anonymous),
-        #[cfg(feature = "gcs")]
         Some(("gs", rest)) => gcs_storage(rest, anonymous),
-        #[cfg(feature = "azure")]
         Some(("az", rest)) => azure_storage(rest, anonymous),
-        #[cfg(feature = "http")]
         Some(("http" | "https", _)) => storage::new_http_storage(path, None, None),
         Some((scheme, _)) => {
             return Err(err(format!("unsupported scheme `{scheme}://`")))
@@ -34,7 +30,6 @@ pub(crate) fn from_url(
 
 /// `bucket/prefix` on S3 or an S3-compatible endpoint. Credentials from the
 /// environment unless anonymous
-#[cfg(feature = "s3")]
 fn s3_storage(
     bucket_prefix: &str,
     region: Option<String>,
@@ -61,7 +56,6 @@ fn s3_storage(
 }
 
 /// `bucket/prefix` on GCS.
-#[cfg(feature = "gcs")]
 fn gcs_storage(bucket_prefix: &str, anonymous: bool) -> StorageResult<ObjectStore> {
     let (bucket, prefix) = split_prefix(bucket_prefix);
     let creds =
@@ -70,7 +64,6 @@ fn gcs_storage(bucket_prefix: &str, anonymous: bool) -> StorageResult<ObjectStor
 }
 
 /// `account/container/prefix` on Azure Blob Storage.
-#[cfg(feature = "azure")]
 fn azure_storage(account_rest: &str, anonymous: bool) -> StorageResult<ObjectStore> {
     let (account, rest) = account_rest.split_once('/').unwrap_or((account_rest, ""));
     let (container, prefix) = split_prefix(rest);

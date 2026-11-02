@@ -15,16 +15,11 @@ path = "document.rs"
 
 [dependencies]
 extendr-api = "0.8"
-icechunk = { version = "2.3", default-features = false, features = ["object-store-fs"] }
+icechunk = { version = "2.3", default-features = false, features = [
+    "object-store-fs", "object-store-s3", "object-store-gcs", "object-store-azure", "object-store-http",
+] }
 tokio = { version = "1", features = ["rt-multi-thread", "sync"] }
 futures = "0.3"
-
-[features]
-default = ["s3", "gcs", "azure", "http"]
-s3 = ["icechunk/object-store-s3"]
-gcs = ["icechunk/object-store-gcs"]
-azure = ["icechunk/object-store-azure"]
-http = ["icechunk/object-store-http"]
 
 [profile.release]
 lto = true
