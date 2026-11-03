@@ -34,9 +34,12 @@ impl Session {
         }
     }
 
-    /// check if key exists
+    /// check if key exists, return false if no (eg v2 .zarray)
     fn exists(&self, key: &str) -> Result<bool> {
-        RT.block_on(self.0.exists(key)).map_err(err)
+        match RT.block_on(self.0.exists(key)) {
+            Err(StoreError { kind: StoreErrorKind::NotFound(_), .. }) => Ok(false),
+            r => r.map_err(err),
+        }
     }
 
     /// Keys and sub-prefixes directly under `prefix`.
