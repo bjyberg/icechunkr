@@ -8,3 +8,5 @@
 ^rproject\.toml$
 ^\.Rprofile$
 ^scratch$
+^LICENSE\.md$
+^\.claude$

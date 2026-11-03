@@ -1,11 +1,14 @@
 Package: icechunkr
-Title: What the Package Does (One Line, Title Case)
+Title: R Bindings to Icechunk
 Version: 0.0.0.9000
 Authors@R: 
-    person("First", "Last", , "first.last@example.com", role = c("aut", "cre"))
-Description: What the package does (one paragraph).
-License: `use_mit_license()`, `use_gpl3_license()` or friends to pick a
-    license
+    person("Brayden", "Youngberg", , "bjyberg1@gmail.com", role = c("aut", "cre"))
+Description: Read Zarr data from Icechunk <https://icechunk.io> repositories:
+    open a repository on local disk or cloud object storage, list branches and
+    tags, and read keys from any version. Arrays are decoded by the Zarr packages
+    'pizzarr' or 'zarr' through store adapters. A port of icechunk-python built
+    with 'extendr'.
+License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Config/rextendr/version: 0.5.0
