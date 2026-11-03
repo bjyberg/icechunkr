@@ -1,6 +1,6 @@
 use crate::session::Session;
 use crate::storage::{from_url, virtual_credentials};
-use crate::{err, RT};
+use crate::{err, msg, RT};
 use chrono::{DateTime, Utc};
 use extendr_api::prelude::*;
 use futures::TryStreamExt;
@@ -144,17 +144,17 @@ fn version_info(
         (Some(b), None, None, None) => Ok(VersionInfo::BranchTipRef(b)),
         (Some(b), None, None, Some(secs)) => {
             let at = DateTime::<Utc>::from_timestamp_micros((secs * 1e6) as i64)
-                .ok_or_else(|| err("`as_of` is out of range"))?;
+                .ok_or_else(|| msg("`as_of` is out of range"))?;
             Ok(VersionInfo::AsOf { branch: b, at })
         }
         (None, Some(t), None, None) => Ok(VersionInfo::TagRef(t)),
         (None, None, Some(s), None) => {
             let id = SnapshotId::try_from(s.as_str())
-                .map_err(|_| err("invalid snapshot_id"))?;
+                .map_err(|_| msg("invalid snapshot_id"))?;
             Ok(VersionInfo::SnapshotId(id))
         }
-        (_, _, _, Some(_)) => Err(err("`as_of` needs `branch` and nothing else")),
-        _ => Err(err("give exactly one of `branch`, `tag` or `snapshot_id`")),
+        (_, _, _, Some(_)) => Err(msg("`as_of` needs `branch` and nothing else")),
+        _ => Err(msg("give exactly one of `branch`, `tag` or `snapshot_id`")),
     }
 }
 

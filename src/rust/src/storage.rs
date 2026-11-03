@@ -1,4 +1,4 @@
-use crate::{err, RT};
+use crate::{err, msg, RT};
 use extendr_api::prelude::*;
 use icechunk::config::{
     AzureCredentials, Credentials, GcsCredentials, S3Credentials, S3Options,
@@ -24,7 +24,7 @@ pub(crate) fn from_url(
         Some(("az", rest)) => azure_storage(rest, anonymous),
         Some(("http" | "https", _)) => storage::new_http_storage(path, None, None),
         Some((scheme, _)) => {
-            return Err(err(format!("unsupported scheme `{scheme}://`")))
+            return Err(msg(format!("unsupported scheme `{scheme}://`")))
         }
         None => RT.block_on(storage::new_local_filesystem_storage(Path::new(path))),
     }
@@ -111,7 +111,7 @@ pub(crate) fn virtual_credentials(
                 Some("file") => Credentials::LocalFileSystemAccess,
                 Some("http" | "https") => Credentials::HttpAccess,
                 _ => {
-                    return Err(err(format!("unsupported virtual chunk container `{p}`")))
+                    return Err(msg(format!("unsupported virtual chunk container `{p}`")))
                 }
             };
             Ok((p, Some(creds)))

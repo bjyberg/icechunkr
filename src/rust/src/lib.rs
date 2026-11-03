@@ -17,12 +17,27 @@ mod storage;
 pub(crate) static RT: LazyLock<Runtime> =
     LazyLock::new(|| Runtime::new().expect("tokio runtime"));
 
-// R errors carry a single message, so every icechunk error maps to one.
-// icechunk messages end in an empty "context:" block; drop it.
-pub(crate) fn err(e: impl std::fmt::Display) -> Error {
-    let msg = e.to_string();
-    let msg = msg.trim_end();
-    Error::Other(msg.strip_suffix("context:").unwrap_or(msg).trim_end().to_string())
+// R errors carry a single message, so an icechunk error and its chain of causes
+// become one line. Each hop is trimmed of icechunk's empty "context:" block and
+// consecutive repeats are dropped.
+pub(crate) fn err(e: impl std::error::Error) -> Error {
+    let mut parts: Vec<String> =
+        std::iter::successors(Some(&e as &dyn std::error::Error), |e| e.source())
+            .map(|e| {
+                e.to_string()
+                    .trim_end()
+                    .trim_end_matches("context:")
+                    .trim_end()
+                    .to_string()
+            })
+            .collect();
+    parts.dedup();
+    Error::Other(parts.join(": "))
+}
+
+/// An error with just a message, for argument checks.
+pub(crate) fn msg(m: impl Into<String>) -> Error {
+    Error::Other(m.into())
 }
 
 extendr_module! {
