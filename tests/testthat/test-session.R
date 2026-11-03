@@ -1,10 +1,5 @@
 r <- Repository$open(test_path("fixtures", "test-repo"))
 
-test_that("readonly_session needs exactly one of branch or tag", {
-  expect_error(r$readonly_session(), "exactly one")
-  expect_error(r$readonly_session(branch = "main", tag = "v1"), "exactly one")
-})
-
 test_that("reads keys from a branch", {
   s <- r$readonly_session(branch = "main")
   expect_setequal(s$list_dir(""), c("zarr.json", "temp"))

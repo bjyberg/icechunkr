@@ -24,8 +24,13 @@ NULL
 #'   `az://account/container/` or `https://` URL. Cloud credentials come from the
 #'   environment unless `anonymous = TRUE`.
 #' - `$list_branches()`, `$list_tags()`: character vectors of names.
-#' - `$readonly_session(branch = NULL, tag = NULL)`: a [Session] at that version.
-#'   Give exactly one of `branch` or `tag`.
+#' - `$ancestry(branch = NULL, tag = NULL, snapshot_id = NULL)`: the commit history
+#'   behind that version, newest first, as a data frame with `id`, `parent_id`,
+#'   `message`, `written_at` and `metadata` (commit properties as a JSON string).
+#' - `$readonly_session(branch = NULL, tag = NULL, snapshot_id = NULL, as_of = NULL)`:
+#'   a [Session] at that version. Give exactly one of `branch`, `tag` or
+#'   `snapshot_id`; `as_of` (a `POSIXct`) picks the last commit on `branch` at
+#'   or before that time.
 #'
 #' @examples
 #' \dontrun{
@@ -41,7 +46,9 @@ Repository$list_branches <- function() .Call(wrap__Repository__list_branches, se
 
 Repository$list_tags <- function() .Call(wrap__Repository__list_tags, self)
 
-Repository$readonly_session <- function(branch = NULL, tag = NULL) .Call(wrap__Repository__readonly_session, self, branch, tag)
+Repository$ancestry <- function(branch = NULL, tag = NULL, snapshot_id = NULL) .Call(wrap__Repository__ancestry, self, branch, tag, snapshot_id)
+
+Repository$readonly_session <- function(branch = NULL, tag = NULL, snapshot_id = NULL, as_of = NULL) .Call(wrap__Repository__readonly_session, self, branch, tag, snapshot_id, as_of)
 
 #' @rdname Repository
 #' @usage NULL

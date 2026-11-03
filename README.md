@@ -10,7 +10,8 @@ the R Zarr packages.
 ```r
 r <- Repository$open("/data/my-repo")            # or s3://, gs://, az://account/container/, https://
 r$list_branches()
-s <- r$readonly_session(branch = "main")         # or tag = "v1"
+r$ancestry(branch = "main")                      # commit history, newest first
+s <- r$readonly_session(branch = "main")         # or tag =, snapshot_id =, as_of =
 s$list_dir("")
 s$get("temp/zarr.json")                          # raw bytes, NULL if missing
 z <- pizzarr::zarr_open(as_pizzarr_store(s), path = "temp")   # arrays via pizzarr

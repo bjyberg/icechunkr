@@ -18,8 +18,13 @@ open a repository from a local directory or a \verb{s3://}, \verb{gs://},
 \verb{az://account/container/} or \verb{https://} URL. Cloud credentials come from the
 environment unless \code{anonymous = TRUE}.
 \item \verb{$list_branches()}, \verb{$list_tags()}: character vectors of names.
-\item \verb{$readonly_session(branch = NULL, tag = NULL)}: a \link{Session} at that version.
-Give exactly one of \code{branch} or \code{tag}.
+\item \verb{$ancestry(branch = NULL, tag = NULL, snapshot_id = NULL)}: the commit history
+behind that version, newest first, as a data frame with \code{id}, \code{parent_id},
+\code{message}, \code{written_at} and \code{metadata} (commit properties as a JSON string).
+\item \verb{$readonly_session(branch = NULL, tag = NULL, snapshot_id = NULL, as_of = NULL)}:
+a \link{Session} at that version. Give exactly one of \code{branch}, \code{tag} or
+\code{snapshot_id}; \code{as_of} (a \code{POSIXct}) picks the last commit on \code{branch} at
+or before that time.
 }
 }
 
