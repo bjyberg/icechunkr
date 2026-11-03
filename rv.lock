@@ -18,6 +18,13 @@ force_source = false
 dependencies = []
 
 [[packages]]
+name = "RcppParallel"
+version = "6.2.1"
+source = { repository = "https://packagemanager.posit.co/cran/latest" }
+force_source = false
+dependencies = []
+
+[[packages]]
 name = "askpass"
 version = "1.2.1"
 source = { repository = "https://packagemanager.posit.co/cran/latest" }
@@ -32,6 +39,15 @@ version = "0.1-6"
 source = { repository = "https://packagemanager.posit.co/cran/latest" }
 force_source = false
 dependencies = []
+
+[[packages]]
+name = "blosc"
+version = "0.1.2"
+source = { repository = "https://packagemanager.posit.co/cran/latest" }
+force_source = false
+dependencies = [
+    "cpp11",
+]
 
 [[packages]]
 name = "brew"
@@ -86,6 +102,13 @@ dependencies = [
     { name = "processx", requirement = "(>= 3.6.1)" },
     "R6",
 ]
+
+[[packages]]
+name = "charport"
+version = "0.1.1"
+source = { repository = "https://packagemanager.posit.co/cran/latest" }
+force_source = false
+dependencies = []
 
 [[packages]]
 name = "cli"
@@ -523,6 +546,19 @@ dependencies = [
 ]
 
 [[packages]]
+name = "pizzarr"
+version = "0.2.1"
+source = { repository = "https://packagemanager.posit.co/cran/latest" }
+force_source = false
+dependencies = [
+    "jsonlite",
+    "R6",
+    "qs2",
+    "stringr",
+    "memoise",
+]
+
+[[packages]]
 name = "pkgbuild"
 version = "1.4.8"
 source = { repository = "https://packagemanager.posit.co/cran/latest" }
@@ -655,6 +691,17 @@ dependencies = [
     { name = "magrittr", requirement = "(>= 1.5.0)" },
     { name = "rlang", requirement = "(>= 1.1.1)" },
     { name = "vctrs", requirement = "(>= 0.6.3)" },
+]
+
+[[packages]]
+name = "qs2"
+version = "0.4.0"
+source = { repository = "https://packagemanager.posit.co/cran/latest" }
+force_source = false
+dependencies = [
+    "Rcpp",
+    { name = "RcppParallel", requirement = "(>= 6.1.1)" },
+    { name = "charport", requirement = "(>= 0.1.1)" },
 ]
 
 [[packages]]
@@ -855,6 +902,21 @@ version = "1.8.9"
 source = { repository = "https://packagemanager.posit.co/cran/latest" }
 force_source = false
 dependencies = []
+
+[[packages]]
+name = "stringr"
+version = "1.6.0"
+source = { repository = "https://packagemanager.posit.co/cran/latest" }
+force_source = false
+dependencies = [
+    "cli",
+    { name = "glue", requirement = "(>= 1.6.1)" },
+    { name = "lifecycle", requirement = "(>= 1.0.3)" },
+    "magrittr",
+    { name = "rlang", requirement = "(>= 1.0.0)" },
+    { name = "stringi", requirement = "(>= 1.5.3)" },
+    { name = "vctrs", requirement = "(>= 0.4.0)" },
+]
 
 [[packages]]
 name = "sys"
@@ -1074,6 +1136,18 @@ version = "2.3.12"
 source = { repository = "https://packagemanager.posit.co/cran/latest" }
 force_source = false
 dependencies = []
+
+[[packages]]
+name = "zarr"
+version = "1.0.0"
+source = { repository = "https://packagemanager.posit.co/cran/latest" }
+force_source = false
+dependencies = [
+    { name = "Rcpp", requirement = "(>= 1.0.0)" },
+    "blosc",
+    "jsonlite",
+    "R6",
+]
 
 [[packages]]
 name = "zip"
