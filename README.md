@@ -16,6 +16,9 @@ r <- Repository$open("/data/my-repo")            # or s3://, gs://, az://account
 r$list_branches()
 r$ancestry(branch = "main")                      # commit history, newest first
 r$virtual_chunk_containers()                     # prefixes to pass as virtual_containers = on open
+# e.g. CarbonPlan's NEX-GDDP-CMIP6, whose chunks live in NetCDF files on another bucket:
+r <- Repository$open("s3://us-west-2.opendata.source.coop/carbonplan/virtual-datasets/nex-gddp-cmip6/store.icechunk",
+                     region = "us-west-2", anonymous = TRUE, virtual_containers = "s3://nex-gddp-cmip6/")
 s <- r$readonly_session(branch = "main")         # or tag =, snapshot_id =, as_of =
 s$list_dir("")
 s$get("temp/zarr.json")                          # raw bytes, NULL if missing

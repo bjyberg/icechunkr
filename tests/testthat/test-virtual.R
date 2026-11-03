@@ -15,3 +15,13 @@ test_that("virtual chunks read only when their container is authorised", {
 
   expect_error(Repository$open(repo, virtual_containers = "ftp://x/"), "unsupported virtual")
 })
+
+test_that("reads a virtual chunk from a public S3 container", {
+  skip_if_not(nzchar(Sys.getenv("ICECHUNKR_TEST_NETWORK")), "set ICECHUNKR_TEST_NETWORK=1")
+  r <- Repository$open("s3://us-west-2.opendata.source.coop/carbonplan/virtual-datasets/nex-gddp-cmip6/store.icechunk",
+                       region = "us-west-2", anonymous = TRUE, virtual_containers = "s3://nex-gddp-cmip6/")
+  expect_equal(r$virtual_chunk_containers(), "s3://nex-gddp-cmip6/")
+  s <- r$readonly_session(branch = "main")
+  expect_equal(s$getsize("ACCESS-CM2/historical/tasmax/c/0/0/0"), 674453)
+  expect_length(s$get("ACCESS-CM2/historical/tasmax/c/0/0/0"), 674453)
+})
