@@ -18,8 +18,11 @@ pub(crate) static RT: LazyLock<Runtime> =
     LazyLock::new(|| Runtime::new().expect("tokio runtime"));
 
 // R errors carry a single message, so every icechunk error maps to one.
+// icechunk messages end in an empty "context:" block; drop it.
 pub(crate) fn err(e: impl std::fmt::Display) -> Error {
-    Error::Other(e.to_string())
+    let msg = e.to_string();
+    let msg = msg.trim_end();
+    Error::Other(msg.strip_suffix("context:").unwrap_or(msg).trim_end().to_string())
 }
 
 extendr_module! {
