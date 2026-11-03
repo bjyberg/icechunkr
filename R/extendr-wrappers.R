@@ -72,7 +72,11 @@ Repository$readonly_session <- function(branch = NULL, tag = NULL, snapshot_id =
 #'
 #' @section Methods:
 #' - `$snapshot_id()`: the snapshot this session reads.
-#' - `$get(key)`: the stored bytes as a raw vector, or `NULL` if the key is missing.
+#' - `$get(key, offset = NULL, length = NULL)`: the stored bytes as a raw vector, or
+#'   `NULL` if the key is missing. `offset`/`length` read a byte range; a negative
+#'   `offset` means the last `-offset` bytes. Sharded arrays need this.
+#' - `$get_many(keys)`: the same for many keys at once, fetched concurrently; a
+#'   named list. Use it for cloud reads, where each key is a network round trip.
 #' - `$exists(key)`: `TRUE` or `FALSE`.
 #' - `$list_dir(prefix)`: keys and sub-prefixes directly under `prefix`.
 #' - `$list_prefix(prefix)`: every key under `prefix`, recursively.
@@ -89,9 +93,11 @@ Repository$readonly_session <- function(branch = NULL, tag = NULL, snapshot_id =
 #' @export
 Session <- new.env(parent = emptyenv())
 
-Session$get <- function(key) .Call(wrap__Session__get, self, key)
+Session$get <- function(key, offset = NULL, length = NULL) .Call(wrap__Session__get, self, key, offset, length)
 
 Session$snapshot_id <- function() .Call(wrap__Session__snapshot_id, self)
+
+Session$get_many <- function(keys) .Call(wrap__Session__get_many, self, keys)
 
 Session$exists <- function(key) .Call(wrap__Session__exists, self, key)
 

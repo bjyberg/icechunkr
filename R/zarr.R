@@ -21,7 +21,14 @@ as_zarr_store <- function(session) {
         super$initialize(read_only = TRUE, version = 3L)
         private$session <- session
       },
-      get = function(key, prototype = NULL, byte_range = NULL) private$session$get(key),
+      # zarr's byte_range is c(start, end) with exclusive end, or -n for the last n bytes.
+      get = function(key, prototype = NULL, byte_range = NULL) {
+        if (length(byte_range) == 2) {
+          private$session$get(key, offset = byte_range[1], length = byte_range[2] - byte_range[1])
+        } else {
+          private$session$get(key, offset = byte_range)
+        }
+      },
       exists = function(key) private$session$exists(key),
       list_dir = function(prefix) private$session$list_dir(prefix),
       get_metadata = function(prefix) {

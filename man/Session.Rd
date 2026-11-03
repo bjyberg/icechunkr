@@ -16,7 +16,11 @@ A read-only view of one version of a repository, from
 
 \itemize{
 \item \verb{$snapshot_id()}: the snapshot this session reads.
-\item \verb{$get(key)}: the stored bytes as a raw vector, or \code{NULL} if the key is missing.
+\item \verb{$get(key, offset = NULL, length = NULL)}: the stored bytes as a raw vector, or
+\code{NULL} if the key is missing. \code{offset}/\code{length} read a byte range; a negative
+\code{offset} means the last \code{-offset} bytes. Sharded arrays need this.
+\item \verb{$get_many(keys)}: the same for many keys at once, fetched concurrently; a
+named list. Use it for cloud reads, where each key is a network round trip.
 \item \verb{$exists(key)}: \code{TRUE} or \code{FALSE}.
 \item \verb{$list_dir(prefix)}: keys and sub-prefixes directly under \code{prefix}.
 \item \verb{$list_prefix(prefix)}: every key under \code{prefix}, recursively.

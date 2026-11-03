@@ -27,7 +27,11 @@ impl Session {
 ///
 /// @section Methods:
 /// - `$snapshot_id()`: the snapshot this session reads.
-/// - `$get(key)`: the stored bytes as a raw vector, or `NULL` if the key is missing.
+/// - `$get(key, offset = NULL, length = NULL)`: the stored bytes as a raw vector, or
+///   `NULL` if the key is missing. `offset`/`length` read a byte range; a negative
+///   `offset` means the last `-offset` bytes. Sharded arrays need this.
+/// - `$get_many(keys)`: the same for many keys at once, fetched concurrently; a
+///   named list. Use it for cloud reads, where each key is a network round trip.
 /// - `$exists(key)`: `TRUE` or `FALSE`.
 /// - `$list_dir(prefix)`: keys and sub-prefixes directly under `prefix`.
 /// - `$list_prefix(prefix)`: every key under `prefix`, recursively.
@@ -44,9 +48,23 @@ impl Session {
 /// @export
 #[extendr]
 impl Session {
-    /// Bytes stored at `key`, or NULL if the key does not exist.
-    fn get(&self, key: &str) -> Result<Nullable<Raw>> {
-        match RT.block_on(self.0.get(key, &ByteRange::ALL)) {
+    /// Bytes stored at `key`, or NULL if the key does not exist. `offset` and
+    /// `length` select a byte range; a negative `offset` counts from the end.
+    fn get(
+        &self,
+        key: &str,
+        #[default = "NULL"] offset: Option<f64>,
+        #[default = "NULL"] length: Option<f64>,
+    ) -> Result<Nullable<Raw>> {
+        let range = match (offset, length) {
+            (None, None) => ByteRange::ALL,
+            (Some(o), None) if o < 0.0 => ByteRange::Last(-o as u64),
+            (Some(o), None) => ByteRange::from_offset(o as u64),
+            (o, Some(l)) => {
+                ByteRange::from_offset_with_length(o.unwrap_or(0.0) as u64, l as u64)
+            }
+        };
+        match RT.block_on(self.0.get(key, &range)) {
             Ok(b) => Ok(Nullable::NotNull(Raw::from_bytes(&b))),
             Err(StoreError { kind: StoreErrorKind::NotFound(_), .. }) => {
                 Ok(Nullable::Null)
@@ -58,6 +76,23 @@ impl Session {
     /// Id of the snapshot this session reads.
     fn snapshot_id(&self) -> String {
         RT.block_on(self.0.session().read()).snapshot_id().to_string()
+    }
+
+    /// Fetch many keys concurrently. A named list of raw vectors; missing keys are NULL.
+    fn get_many(&self, keys: Vec<String>) -> Result<List> {
+        let ranges = keys.iter().map(|k| (k.clone(), ByteRange::ALL));
+        let values = RT.block_on(self.0.get_partial_values(ranges)).map_err(err)?;
+        let values: Result<Vec<Robj>> = values
+            .into_iter()
+            .map(|v| match v {
+                Ok(b) => Ok(Raw::from_bytes(&b).into()),
+                Err(StoreError { kind: StoreErrorKind::NotFound(_), .. }) => {
+                    Ok(().into())
+                }
+                Err(e) => Err(err(e)),
+            })
+            .collect();
+        List::from_names_and_values(keys, values?)
     }
 
     /// check if key exists, return false if no (eg v2 .zarray)
