@@ -17,9 +17,13 @@ Depends:
     R (>= 4.2)
 Config/roxygen2/version: 8.1.1
 Suggests: 
+    bit64,
     jsonlite,
+    knitr,
     pizzarr,
     R6,
+    rmarkdown,
     testthat (>= 3.0.0),
     zarr
+VignetteBuilder: knitr
 Config/testthat/edition: 3
