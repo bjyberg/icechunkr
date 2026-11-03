@@ -10,7 +10,6 @@ use icechunk::Store;
 use std::sync::Arc;
 use tokio::sync::RwLock;
 
-/// A read-only view of one snapshot of a repository.
 #[extendr]
 pub(crate) struct Session(Store);
 
@@ -20,6 +19,25 @@ impl Session {
     }
 }
 
+/// Icechunk session
+///
+/// A read-only view of one version of a repository, from
+/// `Repository$readonly_session()`. Keys are Zarr v3 store keys such as
+/// `"temp/zarr.json"` or `"temp/c/0/0"`.
+///
+/// @section Methods:
+/// - `$get(key)`: the stored bytes as a raw vector, or `NULL` if the key is missing.
+/// - `$exists(key)`: `TRUE` or `FALSE`.
+/// - `$list_dir(prefix)`: keys and sub-prefixes directly under `prefix`.
+///
+/// To read arrays, wrap the session with [as_pizzarr_store()] or [as_zarr_store()].
+///
+/// @examples
+/// \dontrun{
+/// s <- Repository$open("/data/repo")$readonly_session(branch = "main")
+/// s$list_dir("")
+/// rawToChar(s$get("zarr.json"))
+/// }
 /// @export
 #[extendr]
 impl Session {

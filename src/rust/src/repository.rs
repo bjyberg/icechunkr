@@ -5,10 +5,27 @@ use extendr_api::prelude::*;
 use icechunk::repository::VersionInfo;
 use icechunk::Repository as IcRepository;
 
-/// A versioned icechunk repository.
 #[extendr]
 pub(crate) struct Repository(IcRepository);
 
+/// Icechunk repository
+///
+/// A versioned Icechunk repository. Create one with `Repository$open()`.
+///
+/// @section Methods:
+/// - `Repository$open(path, region = NULL, endpoint = NULL, anonymous = FALSE)`:
+///   open a repository from a local directory or a `s3://`, `gs://`,
+///   `az://account/container/` or `https://` URL. Cloud credentials come from the
+///   environment unless `anonymous = TRUE`.
+/// - `$list_branches()`, `$list_tags()`: character vectors of names.
+/// - `$readonly_session(branch = NULL, tag = NULL)`: a [Session] at that version.
+///   Give exactly one of `branch` or `tag`.
+///
+/// @examples
+/// \dontrun{
+/// r <- Repository$open("s3://bucket/repo", region = "us-west-2", anonymous = TRUE)
+/// r$list_branches()
+/// }
 /// @export
 #[extendr]
 impl Repository {

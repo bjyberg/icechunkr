@@ -14,6 +14,24 @@ NULL
 #' @useDynLib icechunkr, .registration = TRUE
 NULL
 
+#' Icechunk repository
+#'
+#' A versioned Icechunk repository. Create one with `Repository$open()`.
+#'
+#' @section Methods:
+#' - `Repository$open(path, region = NULL, endpoint = NULL, anonymous = FALSE)`:
+#'   open a repository from a local directory or a `s3://`, `gs://`,
+#'   `az://account/container/` or `https://` URL. Cloud credentials come from the
+#'   environment unless `anonymous = TRUE`.
+#' - `$list_branches()`, `$list_tags()`: character vectors of names.
+#' - `$readonly_session(branch = NULL, tag = NULL)`: a [Session] at that version.
+#'   Give exactly one of `branch` or `tag`.
+#'
+#' @examples
+#' \dontrun{
+#' r <- Repository$open("s3://bucket/repo", region = "us-west-2", anonymous = TRUE)
+#' r$list_branches()
+#' }
 #' @export
 Repository <- new.env(parent = emptyenv())
 
@@ -33,6 +51,25 @@ Repository$readonly_session <- function(branch = NULL, tag = NULL) .Call(wrap__R
 #' @export
 `[[.Repository` <- `$.Repository`
 
+#' Icechunk session
+#'
+#' A read-only view of one version of a repository, from
+#' `Repository$readonly_session()`. Keys are Zarr v3 store keys such as
+#' `"temp/zarr.json"` or `"temp/c/0/0"`.
+#'
+#' @section Methods:
+#' - `$get(key)`: the stored bytes as a raw vector, or `NULL` if the key is missing.
+#' - `$exists(key)`: `TRUE` or `FALSE`.
+#' - `$list_dir(prefix)`: keys and sub-prefixes directly under `prefix`.
+#'
+#' To read arrays, wrap the session with [as_pizzarr_store()] or [as_zarr_store()].
+#'
+#' @examples
+#' \dontrun{
+#' s <- Repository$open("/data/repo")$readonly_session(branch = "main")
+#' s$list_dir("")
+#' rawToChar(s$get("zarr.json"))
+#' }
 #' @export
 Session <- new.env(parent = emptyenv())
 
