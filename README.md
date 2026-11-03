@@ -7,6 +7,10 @@
 R bindings to [icechunk](https://icechunk.io). Store and versioning only; array decoding is left to
 the R Zarr packages.
 
+> [!INFO]
+> This package is a work in progress and currently only allows reading from an icechunk
+> store. Writing may be added in the future.
+
 ```r
 r <- Repository$open("/data/my-repo")            # or s3://, gs://, az://account/container/, https://
 r$list_branches()
