@@ -4,6 +4,8 @@ test_that("reads keys from a branch", {
   s <- r$readonly_session(branch = "main")
   expect_setequal(s$list_dir(""), c("zarr.json", "temp"))
   expect_setequal(s$list_dir("temp"), c("zarr.json", "c"))
+  expect_setequal(s$list_prefix("temp"), c("temp/zarr.json", paste0("temp/c/", c("0/0", "0/1", "1/0", "1/1"))))
+  expect_equal(s$getsize("temp/zarr.json"), length(s$get("temp/zarr.json")))
   expect_true(s$exists("temp/zarr.json"))
   expect_false(s$exists("nope/zarr.json"))
   expect_null(s$get("nope/zarr.json"))

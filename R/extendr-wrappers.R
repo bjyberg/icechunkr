@@ -71,9 +71,12 @@ Repository$readonly_session <- function(branch = NULL, tag = NULL, snapshot_id =
 #' `"temp/zarr.json"` or `"temp/c/0/0"`.
 #'
 #' @section Methods:
+#' - `$snapshot_id()`: the snapshot this session reads.
 #' - `$get(key)`: the stored bytes as a raw vector, or `NULL` if the key is missing.
 #' - `$exists(key)`: `TRUE` or `FALSE`.
 #' - `$list_dir(prefix)`: keys and sub-prefixes directly under `prefix`.
+#' - `$list_prefix(prefix)`: every key under `prefix`, recursively.
+#' - `$getsize(key)`: size in bytes.
 #'
 #' To read arrays, wrap the session with [as_pizzarr_store()] or [as_zarr_store()].
 #'
@@ -88,9 +91,15 @@ Session <- new.env(parent = emptyenv())
 
 Session$get <- function(key) .Call(wrap__Session__get, self, key)
 
+Session$snapshot_id <- function() .Call(wrap__Session__snapshot_id, self)
+
 Session$exists <- function(key) .Call(wrap__Session__exists, self, key)
 
 Session$list_dir <- function(prefix) .Call(wrap__Session__list_dir, self, prefix)
+
+Session$list_prefix <- function(prefix) .Call(wrap__Session__list_prefix, self, prefix)
+
+Session$getsize <- function(key) .Call(wrap__Session__getsize, self, key)
 
 #' @rdname Session
 #' @usage NULL

@@ -25,3 +25,10 @@ test_that("bad version arguments are R errors", {
   expect_error(r$readonly_session(tag = "v1", as_of = Sys.time()), "needs `branch`")
   expect_error(r$readonly_session(snapshot_id = "nope"), "invalid snapshot_id")
 })
+
+test_that("a session knows its version", {
+  h <- r$ancestry(branch = "main")
+  s <- r$readonly_session(branch = "main")
+  expect_equal(s$snapshot_id(), h$id[1])
+  expect_equal(r$readonly_session(tag = "v1")$snapshot_id(), h$id[2])
+})

@@ -15,9 +15,12 @@ A read-only view of one version of a repository, from
 \section{Methods}{
 
 \itemize{
+\item \verb{$snapshot_id()}: the snapshot this session reads.
 \item \verb{$get(key)}: the stored bytes as a raw vector, or \code{NULL} if the key is missing.
 \item \verb{$exists(key)}: \code{TRUE} or \code{FALSE}.
 \item \verb{$list_dir(prefix)}: keys and sub-prefixes directly under \code{prefix}.
+\item \verb{$list_prefix(prefix)}: every key under \code{prefix}, recursively.
+\item \verb{$getsize(key)}: size in bytes.
 }
 
 To read arrays, wrap the session with \code{\link[=as_pizzarr_store]{as_pizzarr_store()}} or \code{\link[=as_zarr_store]{as_zarr_store()}}.
