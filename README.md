@@ -13,6 +13,8 @@ r$list_branches()
 s <- r$readonly_session(branch = "main")         # or tag = "v1"
 s$list_dir("")
 s$get("temp/zarr.json")                          # raw bytes, NULL if missing
+z <- pizzarr::zarr_open(as_pizzarr_store(s), path = "temp")   # arrays via pizzarr
+z <- zarr::zarr$new(as_zarr_store(s))$get_node("/temp")       # or via R-CF/zarr
 ```
 
 ## Design

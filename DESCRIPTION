@@ -15,5 +15,8 @@ Depends:
 Config/roxygen2/version: 8.1.1
 Suggests: 
     jsonlite,
-    testthat (>= 3.0.0)
+    pizzarr,
+    R6,
+    testthat (>= 3.0.0),
+    zarr
 Config/testthat/edition: 3
