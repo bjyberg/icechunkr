@@ -19,10 +19,14 @@ NULL
 #' A versioned Icechunk repository. Create one with `Repository$open()`.
 #'
 #' @section Methods:
-#' - `Repository$open(path, region = NULL, endpoint = NULL, anonymous = FALSE)`:
-#'   open a repository from a local directory or a `s3://`, `gs://`,
-#'   `az://account/container/` or `https://` URL. Cloud credentials come from the
-#'   environment unless `anonymous = TRUE`.
+#' - `Repository$open(path, region = NULL, endpoint = NULL, anonymous = FALSE,
+#'   virtual_containers = NULL)`: open a repository from a local directory or a
+#'   `s3://`, `gs://`, `az://account/container/` or `https://` URL. Cloud credentials
+#'   come from the environment unless `anonymous = TRUE`. `virtual_containers` is
+#'   a character vector of container url prefixes to authorise for virtual chunks;
+#'   see `$virtual_chunk_containers()` for the ones a repository defines.
+#' - `$virtual_chunk_containers()`: url prefixes of the repository's virtual chunk
+#'   containers. Reads of virtual chunks fail unless the prefix was authorised.
 #' - `$list_branches()`, `$list_tags()`: character vectors of names.
 #' - `$ancestry(branch = NULL, tag = NULL, snapshot_id = NULL)`: the commit history
 #'   behind that version, newest first, as a data frame with `id`, `parent_id`,
@@ -40,7 +44,9 @@ NULL
 #' @export
 Repository <- new.env(parent = emptyenv())
 
-Repository$open <- function(path, region = NULL, endpoint = NULL, anonymous = FALSE) .Call(wrap__Repository__open, path, region, endpoint, anonymous)
+Repository$open <- function(path, region = NULL, endpoint = NULL, anonymous = FALSE, virtual_containers = NULL) .Call(wrap__Repository__open, path, region, endpoint, anonymous, virtual_containers)
+
+Repository$virtual_chunk_containers <- function() .Call(wrap__Repository__virtual_chunk_containers, self)
 
 Repository$list_branches <- function() .Call(wrap__Repository__list_branches, self)
 

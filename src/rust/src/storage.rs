@@ -1,8 +1,11 @@
 use crate::{err, RT};
 use extendr_api::prelude::*;
-use icechunk::config::{AzureCredentials, GcsCredentials, S3Credentials, S3Options};
+use icechunk::config::{
+    AzureCredentials, Credentials, GcsCredentials, S3Credentials, S3Options,
+};
 use icechunk::storage::StorageResult;
 use icechunk::{storage, Storage};
+use std::collections::HashMap;
 use std::path::Path;
 use std::sync::Arc;
 
@@ -76,6 +79,44 @@ fn azure_storage(account_rest: &str, anonymous: bool) -> StorageResult<ObjectSto
         Some(creds),
         None,
     ))
+}
+
+/// Credentials for virtual chunk containers, keyed by container url prefix.
+/// Picked by scheme: cloud containers use the environment (or anonymous),
+/// file:// and http(s):// need none.
+pub(crate) fn virtual_credentials(
+    prefixes: Vec<String>,
+    anonymous: bool,
+) -> Result<HashMap<String, Option<Credentials>>> {
+    prefixes
+        .into_iter()
+        .map(|p| {
+            let creds = match p.split_once("://").map(|(s, _)| s) {
+                // Scheme aliases are the ones icechunk accepts for container prefixes.
+                Some("s3" | "tigris") => Credentials::S3(if anonymous {
+                    S3Credentials::Anonymous
+                } else {
+                    S3Credentials::FromEnv
+                }),
+                Some("gs" | "gcs") => Credentials::Gcs(if anonymous {
+                    GcsCredentials::Anonymous
+                } else {
+                    GcsCredentials::FromEnv
+                }),
+                Some("az" | "azure" | "abfs") => Credentials::Azure(if anonymous {
+                    AzureCredentials::Anonymous
+                } else {
+                    AzureCredentials::FromEnv
+                }),
+                Some("file") => Credentials::LocalFileSystemAccess,
+                Some("http" | "https") => Credentials::HttpAccess,
+                _ => {
+                    return Err(err(format!("unsupported virtual chunk container `{p}`")))
+                }
+            };
+            Ok((p, Some(creds)))
+        })
+        .collect()
 }
 
 /// `"bucket/some/prefix"` -> `("bucket", Some("some/prefix"))`; no slash -> no prefix.

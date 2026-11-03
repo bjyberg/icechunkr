@@ -1,5 +1,5 @@
 use crate::session::Session;
-use crate::storage::from_url;
+use crate::storage::{from_url, virtual_credentials};
 use crate::{err, RT};
 use chrono::{DateTime, Utc};
 use extendr_api::prelude::*;
@@ -16,10 +16,14 @@ pub(crate) struct Repository(IcRepository);
 /// A versioned Icechunk repository. Create one with `Repository$open()`.
 ///
 /// @section Methods:
-/// - `Repository$open(path, region = NULL, endpoint = NULL, anonymous = FALSE)`:
-///   open a repository from a local directory or a `s3://`, `gs://`,
-///   `az://account/container/` or `https://` URL. Cloud credentials come from the
-///   environment unless `anonymous = TRUE`.
+/// - `Repository$open(path, region = NULL, endpoint = NULL, anonymous = FALSE,
+///   virtual_containers = NULL)`: open a repository from a local directory or a
+///   `s3://`, `gs://`, `az://account/container/` or `https://` URL. Cloud credentials
+///   come from the environment unless `anonymous = TRUE`. `virtual_containers` is
+///   a character vector of container url prefixes to authorise for virtual chunks;
+///   see `$virtual_chunk_containers()` for the ones a repository defines.
+/// - `$virtual_chunk_containers()`: url prefixes of the repository's virtual chunk
+///   containers. Reads of virtual chunks fail unless the prefix was authorised.
 /// - `$list_branches()`, `$list_tags()`: character vectors of names.
 /// - `$ancestry(branch = NULL, tag = NULL, snapshot_id = NULL)`: the commit history
 ///   behind that version, newest first, as a data frame with `id`, `parent_id`,
@@ -44,10 +48,28 @@ impl Repository {
         #[default = "NULL"] region: Option<String>,
         #[default = "NULL"] endpoint: Option<String>,
         #[default = "FALSE"] anonymous: bool,
+        #[default = "NULL"] virtual_containers: Option<Vec<String>>,
     ) -> Result<Self> {
         let storage = from_url(path, region, endpoint, anonymous)?;
-        let repo = RT.block_on(IcRepository::open(storage).execute()).map_err(err)?;
+        let creds =
+            virtual_credentials(virtual_containers.unwrap_or_default(), anonymous)?;
+        let repo = RT
+            .block_on(
+                IcRepository::open(storage)
+                    .authorize_virtual_chunk_access(creds)
+                    .execute(),
+            )
+            .map_err(err)?;
         Ok(Self(repo))
+    }
+
+    /// Url prefixes of the virtual chunk containers this repository is configured with.
+    fn virtual_chunk_containers(&self) -> Vec<String> {
+        self.0
+            .config()
+            .virtual_chunk_containers()
+            .map(|c| c.url_prefix().to_string())
+            .collect()
     }
 
     /// Branch names.

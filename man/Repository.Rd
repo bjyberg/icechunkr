@@ -13,10 +13,13 @@ A versioned Icechunk repository. Create one with \code{Repository$open()}.
 \section{Methods}{
 
 \itemize{
-\item \code{Repository$open(path, region = NULL, endpoint = NULL, anonymous = FALSE)}:
-open a repository from a local directory or a \verb{s3://}, \verb{gs://},
-\verb{az://account/container/} or \verb{https://} URL. Cloud credentials come from the
-environment unless \code{anonymous = TRUE}.
+\item \code{Repository$open(path, region = NULL, endpoint = NULL, anonymous = FALSE, virtual_containers = NULL)}: open a repository from a local directory or a
+\verb{s3://}, \verb{gs://}, \verb{az://account/container/} or \verb{https://} URL. Cloud credentials
+come from the environment unless \code{anonymous = TRUE}. \code{virtual_containers} is
+a character vector of container url prefixes to authorise for virtual chunks;
+see \verb{$virtual_chunk_containers()} for the ones a repository defines.
+\item \verb{$virtual_chunk_containers()}: url prefixes of the repository's virtual chunk
+containers. Reads of virtual chunks fail unless the prefix was authorised.
 \item \verb{$list_branches()}, \verb{$list_tags()}: character vectors of names.
 \item \verb{$ancestry(branch = NULL, tag = NULL, snapshot_id = NULL)}: the commit history
 behind that version, newest first, as a data frame with \code{id}, \code{parent_id},

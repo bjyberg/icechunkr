@@ -11,6 +11,7 @@ the R Zarr packages.
 r <- Repository$open("/data/my-repo")            # or s3://, gs://, az://account/container/, https://
 r$list_branches()
 r$ancestry(branch = "main")                      # commit history, newest first
+r$virtual_chunk_containers()                     # prefixes to pass as virtual_containers = on open
 s <- r$readonly_session(branch = "main")         # or tag =, snapshot_id =, as_of =
 s$list_dir("")
 s$get("temp/zarr.json")                          # raw bytes, NULL if missing
