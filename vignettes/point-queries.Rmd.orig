@@ -7,12 +7,23 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-<!-- Pre-computed: edit point-queries.Rmd.orig, then run
-     knitr::knit("vignettes/point-queries.Rmd.orig", "vignettes/point-queries.Rmd") -->
+<!-- Pre-computed: edit point-queries.Rmd.orig, then run from vignettes/
+     (figure paths are relative to the working directory)
+     pkgload::load_all("..")
+     knitr::knit("point-queries.Rmd.orig", "point-queries.Rmd") -->
 
-```{r setup, include = FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.path = "figures/point-queries-",
-                      fig.width = 8, fig.height = 5, dpi = 96)
+```{r}
+#| label: setup
+#| include: false
+
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.path = "figures/point-queries-",
+  fig.width = 8,
+  fig.height = 5,
+  dpi = 96
+)
 ```
 
 [Dynamical](https://dynamical.org) publishes the CHIRPS daily precipitation
@@ -23,21 +34,26 @@ those locations sit in.
 
 ## Open the repository
 
-```{r open}
+```{r}
+#| label: open
+
 library(icechunkr)
 
 repo <- Repository$open(
   "s3://dynamical-ucsb-chc-chirps/ucsb-chc-chirps-analysis-final/v0.1.0.icechunk",
-  region = "us-west-2", anonymous = TRUE
+  region = "us-west-2",
+  anonymous = TRUE
 )
 head(repo$ancestry(branch = "main")[, c("message", "written_at")], 3)
 ```
 
 Dynamical updates the repo daily; each update is a commit. A session pins one
-snapshot, so everything below reads one consistent version, and
-`snapshot_id()` records which:
+snapshot, so everything below reads one consistent version, and `snapshot_id()`
+records which:
 
-```{r session}
+```{r}
+#| label: session
+
 session <- repo$readonly_session(branch = "main")
 session$snapshot_id()
 session$list_dir("")
@@ -48,29 +64,38 @@ session$list_dir("")
 The [zarr](https://cran.r-project.org/package=zarr) package decodes the arrays.
 `as_zarr_store()` hands it the session as a store.
 
-```{r coords}
+```{r}
+#| label: coords
+
 z <- zarr::zarr$new(as_zarr_store(session))
 lat <- z$get_node("/latitude")$read(NULL)
 lon <- z$get_node("/longitude")$read(NULL)
-time <- z$get_node("/time")$read(NULL)                     # int64 seconds since 1970
-dates <- as.Date(as.POSIXct(as.numeric(time), origin = "1970-01-01", tz = "UTC"))
+time <- z$get_node("/time")$read(NULL) # int64 seconds since 1970
+dates <- as.Date(as.POSIXct(
+  as.numeric(time),
+  origin = "1970-01-01",
+  tz = "UTC"
+))
 range(dates)
 ```
 
 ## Query points
 
-Precipitation is stored as `time × latitude × longitude`, chunked 365 days by
-60 × 60 cells inside 96 MB shards. A point read for up to a year touches one
-chunk of a few megabytes, not the shard, because `Session$get()` supports byte
-ranges. One year of daily values for four places is four chunk reads.
+Precipitation is stored as `time × latitude × longitude`, chunked 365 days by 60
+× 60 cells inside 96 MB shards. A point read for up to a year touches one chunk
+of a few megabytes, not the shard, because `Session$get()` supports byte ranges.
+One year of daily values for four places is four chunk reads.
 
-```{r points}
+```{r}
+#| label: points
+
 points <- data.frame(
-  id  = c("ogden", "montpellier", "lahaina", "edinburgh"),
+  id = c("ogden", "montpellier", "lahaina", "edinburgh"),
   lat = c(41.22, 43.61, 20.87, 55.95),
   lon = c(-111.97, 3.88, -156.68, -3.19)
 )
-start <- as.Date("2024-01-01"); end <- as.Date("2024-12-31")
+start <- as.Date("2024-01-01")
+end <- as.Date("2024-12-31")
 
 precip <- z$get_node("/precipitation_surface")
 k <- range(which(dates >= start & dates <= end))
@@ -79,23 +104,43 @@ fetch_point <- function(id, plat, plon) {
   i <- which.min(abs(lat - plat))
   j <- which.min(abs(lon - plon))
   v <- precip$read(list(k, c(i, i), c(j, j)))
-  data.frame(id = id, date = dates[k[1]:k[2]],
-             precip_mm = as.vector(v) * 86400,              # kg m-2 s-1 -> mm/day
-             cell_lat = lat[i], cell_lon = lon[j])
+  data.frame(
+    id = id,
+    date = dates[k[1]:k[2]],
+    precip_mm = as.vector(v) * 86400, # kg m-2 s-1 -> mm/day
+    cell_lat = lat[i],
+    cell_lon = lon[j]
+  )
 }
 
 system.time(
-  df <- do.call(rbind, c(Map(fetch_point, points$id, points$lat, points$lon), make.row.names = FALSE))
+  df <- do.call(
+    rbind,
+    c(
+      Map(fetch_point, points$id, points$lat, points$lon),
+      make.row.names = FALSE
+    )
+  )
 )
 head(df)
-aggregate(precip_mm ~ id, df, function(x) round(sum(x)))      # annual total, mm
+aggregate(precip_mm ~ id, df, function(x) round(sum(x))) # annual total, mm
 ```
 
-```{r plot}
+```{r}
+#| label: plot
+
 op <- par(mfrow = c(2, 2), mar = c(3, 4, 2, 1))
 for (id in points$id) {
   d <- df[df$id == id, ]
-  plot(d$date, d$precip_mm, type = "h", col = "steelblue", xlab = "", ylab = "mm/day", main = id)
+  plot(
+    d$date,
+    d$precip_mm,
+    type = "h",
+    col = "steelblue",
+    xlab = "",
+    ylab = "mm/day",
+    main = id
+  )
 }
 par(op)
 ```
