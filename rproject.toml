@@ -21,4 +21,5 @@ dependencies = [
     "pizzarr",
     "zarr",
     "R6",
+    "bit64",
 ]

@@ -11,3 +11,5 @@
 ^LICENSE\.md$
 ^\.claude$
 ^vignettes/.*\.Rmd\.orig$
+^air\.toml$
+^jarl\.toml$

@@ -41,6 +41,22 @@ force_source = false
 dependencies = []
 
 [[packages]]
+name = "bit"
+version = "4.6.0"
+source = { repository = "https://packagemanager.posit.co/cran/latest" }
+force_source = false
+dependencies = []
+
+[[packages]]
+name = "bit64"
+version = "4.8.6"
+source = { repository = "https://packagemanager.posit.co/cran/latest" }
+force_source = false
+dependencies = [
+    { name = "bit", requirement = "(>= 4.0.0)" },
+]
+
+[[packages]]
 name = "blosc"
 version = "0.1.2"
 source = { repository = "https://packagemanager.posit.co/cran/latest" }

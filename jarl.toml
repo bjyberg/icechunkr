@@ -1,0 +1,8 @@
+[lint]
+extend-select = ["assignment", "quotes"]
+
+[lint.assignment]
+operator = "<-"
+
+[lint.quotes]
+quote = "double"
