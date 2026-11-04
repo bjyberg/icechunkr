@@ -12,13 +12,25 @@ test_that("unknown URL scheme is an R error", {
 })
 
 test_that("opens a public repo over S3 and over HTTPS", {
-  skip_if_not(nzchar(Sys.getenv("ICECHUNKR_TEST_NETWORK")), "set ICECHUNKR_TEST_NETWORK=1")
+  skip_if_not(
+    nzchar(Sys.getenv("ICECHUNKR_TEST_NETWORK")),
+    "set ICECHUNKR_TEST_NETWORK=1"
+  )
   path <- "noaa-hrrr-forecast-48-hour/v0.1.0.icechunk"
   for (r in list(
-    Repository$open(paste0("s3://dynamical-noaa-hrrr/", path), region = "us-west-2", anonymous = TRUE),
-    Repository$open(paste0("https://dynamical-noaa-hrrr.s3.us-west-2.amazonaws.com/", path))
+    Repository$open(
+      paste0("s3://dynamical-noaa-hrrr/", path),
+      region = "us-west-2",
+      anonymous = TRUE
+    ),
+    Repository$open(paste0(
+      "https://dynamical-noaa-hrrr.s3.us-west-2.amazonaws.com/",
+      path
+    ))
   )) {
     expect_true("main" %in% r$list_branches())
-    expect_true(r$readonly_session(branch = "main")$exists("latitude/zarr.json"))
+    expect_true(r$readonly_session(branch = "main")$exists(
+      "latitude/zarr.json"
+    ))
   }
 })

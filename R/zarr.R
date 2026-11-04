@@ -13,9 +13,14 @@
 #' }
 #' @export
 as_zarr_store <- function(session) {
-  if (!requireNamespace("zarr", quietly = TRUE)) stop("install zarr to use as_zarr_store()")
+  if (!requireNamespace("zarr", quietly = TRUE)) {
+    stop("install zarr to use as_zarr_store()")
+  }
   # NOTE: defined inside the function so zarr and R6 stay in Suggests.
-  Store <- R6::R6Class("IcechunkStore", inherit = zarr::zarr_store, cloneable = FALSE,
+  Store <- R6::R6Class(
+    "IcechunkStore",
+    inherit = zarr::zarr_store,
+    cloneable = FALSE,
     public = list(
       initialize = function(session) {
         super$initialize(read_only = TRUE, version = 3L)
@@ -24,7 +29,11 @@ as_zarr_store <- function(session) {
       # zarr's byte_range is c(start, end) with exclusive end, or -n for the last n bytes.
       get = function(key, prototype = NULL, byte_range = NULL) {
         if (length(byte_range) == 2) {
-          private$session$get(key, offset = byte_range[1], length = byte_range[2] - byte_range[1])
+          private$session$get(
+            key,
+            offset = byte_range[1],
+            length = byte_range[2] - byte_range[1]
+          )
         } else {
           private$session$get(key, offset = byte_range)
         }
@@ -32,9 +41,17 @@ as_zarr_store <- function(session) {
       exists = function(key) private$session$exists(key),
       list_dir = function(prefix) private$session$list_dir(prefix),
       get_metadata = function(prefix) {
-        key <- if (prefix == "/") "zarr.json" else paste0(gsub("^/|/$", "", prefix), "/zarr.json")
+        key <- if (prefix == "/") {
+          "zarr.json"
+        } else {
+          paste0(gsub("^/|/$", "", prefix), "/zarr.json")
+        }
         raw <- private$session$get(key)
-        if (is.null(raw)) NULL else jsonlite::fromJSON(rawToChar(raw), simplifyDataFrame = FALSE)
+        if (is.null(raw)) {
+          NULL
+        } else {
+          jsonlite::fromJSON(rawToChar(raw), simplifyDataFrame = FALSE)
+        }
       }
     ),
     private = list(session = NULL)

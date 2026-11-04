@@ -13,9 +13,13 @@
 #' }
 #' @export
 as_pizzarr_store <- function(session) {
-  if (!requireNamespace("pizzarr", quietly = TRUE)) stop("install pizzarr to use as_pizzarr_store()")
+  if (!requireNamespace("pizzarr", quietly = TRUE)) {
+    stop("install pizzarr to use as_pizzarr_store()")
+  }
   # NOTE: defined inside the function so pizzarr and R6 stay in Suggests.
-  Store <- R6::R6Class("IcechunkStore", inherit = pizzarr::Store,
+  Store <- R6::R6Class(
+    "IcechunkStore",
+    inherit = pizzarr::Store,
     public = list(
       initialize = function(session) {
         super$initialize()
@@ -25,11 +29,15 @@ as_pizzarr_store <- function(session) {
       },
       get_item = function(key) {
         v <- private$session$get(key)
-        if (is.null(v)) stop("KeyError: ", key)
+        if (is.null(v)) {
+          stop("KeyError: ", key)
+        }
         v
       },
       contains_item = function(key) private$session$exists(key),
-      listdir = function(path = NA) private$session$list_dir(if (is.na(path)) "" else path)
+      listdir = function(path = NA) {
+        private$session$list_dir(if (is.na(path)) "" else path)
+      }
     ),
     private = list(session = NULL)
   )

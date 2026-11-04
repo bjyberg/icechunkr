@@ -16,12 +16,18 @@ test_that("sessions open at a branch tip, tag, snapshot id or time", {
   expect_equal(attrs(tip)$title, "icechunkr test fixture")
   expect_equal(r$readonly_session(tag = "v1")$snapshot_id(), h$id[2])
   expect_length(attrs(r$readonly_session(snapshot_id = h$id[2])), 0)
-  expect_length(attrs(r$readonly_session(branch = "main", as_of = h$written_at[2])), 0)
+  expect_length(
+    attrs(r$readonly_session(branch = "main", as_of = h$written_at[2])),
+    0
+  )
 })
 
 test_that("bad version arguments are R errors", {
   expect_error(r$readonly_session(), "exactly one")
   expect_error(r$readonly_session(branch = "main", tag = "v1"), "exactly one")
-  expect_error(r$readonly_session(tag = "v1", as_of = Sys.time()), "needs `branch`")
+  expect_error(
+    r$readonly_session(tag = "v1", as_of = Sys.time()),
+    "needs `branch`"
+  )
   expect_error(r$readonly_session(snapshot_id = "nope"), "invalid snapshot_id")
 })
