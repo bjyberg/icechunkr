@@ -22,7 +22,7 @@ r <- Repository$open("s3://us-west-2.opendata.source.coop/carbonplan/virtual-dat
 s <- r$readonly_session(branch = "main")         # or tag =, snapshot_id =, as_of =
 s$list_dir("")
 s$get("temp/zarr.json")                          # raw bytes, NULL if missing
-z <- pizzarr::zarr_open(as_pizzarr_store(s), path = "temp")   # arrays via pizzarr
+z <- pizzarr::zarr_open(as_pizzarr_store(s), path = "temp", mode = "r")   # arrays via pizzarr
 z <- zarr::zarr$new(as_zarr_store(s))$get_node("/temp")       # or via R-CF/zarr
 ```
 

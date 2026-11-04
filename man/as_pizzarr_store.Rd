@@ -14,12 +14,12 @@ A \code{pizzarr::Store}.
 }
 \description{
 Wraps a read-only \code{Session} in a \code{pizzarr::Store} so pizzarr can open and
-read arrays from it. Decoding is done by pizzarr.
+read arrays from it. Decoding is done by pizzarr. Open with \code{mode = "r"}.
 }
 \examples{
 \dontrun{
 s <- Repository$open("/data/repo")$readonly_session(branch = "main")
-z <- pizzarr::zarr_open(as_pizzarr_store(s), path = "temp")
+z <- pizzarr::zarr_open(as_pizzarr_store(s), path = "temp", mode = "r")
 z$get_item("...")
 }
 }
