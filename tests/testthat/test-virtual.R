@@ -20,8 +20,10 @@ test_that("virtual chunks read only when their container is authorised", {
   expect_error(r$readonly_session(branch = "main")$get("v/c/0"), "authoriz")
 
   r <- Repository$open(repo, virtual_containers = prefix)
-  bytes <- r$readonly_session(branch = "main")$get("v/c/0")
+  s <- r$readonly_session(branch = "main")
+  bytes <- s$get("v/c/0")
   expect_equal(readBin(bytes, "integer", n = 4, size = 4), 0:3)
+  expect_equal(Session$from_bytes(s$as_bytes())$get("v/c/0"), bytes)
 
   expect_error(
     Repository$open(repo, virtual_containers = "ftp://x/"),

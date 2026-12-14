@@ -24,6 +24,10 @@ named list. Use it for cloud reads, where each key is a network round trip.
 \item \verb{$exists(key)}: \code{TRUE} or \code{FALSE}.
 \item \verb{$list_dir(prefix)}: keys and sub-prefixes directly under \code{prefix}.
 \item \verb{$list_prefix(prefix)}: every key under \code{prefix}, recursively.
+\item \verb{$as_bytes()}, \code{Session$from_bytes(raw)}: serialise and rebuild a session, e.g.
+to use it in a fresh R worker process. These use the same session format as
+icechunk-python's pickle hooks. Serialise the bytes, not the Rust pointer;
+forked processes (e.g. \code{future::multicore}) are not supported.
 \item \verb{$getsize(key)}: size in bytes.
 }
 

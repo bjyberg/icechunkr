@@ -29,3 +29,19 @@ test_that("get reads byte ranges", {
   expect_equal(s$get("temp/zarr.json", offset = 5), full[-(1:5)])
   expect_equal(s$get("temp/zarr.json", offset = -4), tail(full, 4))
 })
+
+test_that("a session round-trips through bytes", {
+  s <- r$readonly_session(tag = "v1")
+  expect_type(s$as_bytes(), "raw")
+  s2 <- Session$from_bytes(s$as_bytes())
+  expect_equal(s2$snapshot_id(), s$snapshot_id())
+  expect_equal(s2$get("zarr.json"), s$get("zarr.json"))
+  expect_equal(s2$get("temp/zarr.json"), s$get("temp/zarr.json"))
+  expect_equal(s2$get("temp/c/0/0"), s$get("temp/c/0/0"))
+  expect_null(s2$get("nope/zarr.json"))
+})
+
+test_that("invalid session bytes are R errors", {
+  expect_error(Session$from_bytes(raw()))
+  expect_error(Session$from_bytes(charToRaw("not a session")))
+})

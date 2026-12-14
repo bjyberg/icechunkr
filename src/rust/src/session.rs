@@ -35,6 +35,10 @@ impl Session {
 /// - `$exists(key)`: `TRUE` or `FALSE`.
 /// - `$list_dir(prefix)`: keys and sub-prefixes directly under `prefix`.
 /// - `$list_prefix(prefix)`: every key under `prefix`, recursively.
+/// - `$as_bytes()`, `Session$from_bytes(raw)`: serialise and rebuild a session, e.g.
+///   to use it in a fresh R worker process. These use the same session format as
+///   icechunk-python's pickle hooks. Serialise the bytes, not the Rust pointer;
+///   forked processes (e.g. `future::multicore`) are not supported.
 /// - `$getsize(key)`: size in bytes.
 ///
 /// To read arrays, wrap the session with [as_pizzarr_store()] or [as_zarr_store()].
@@ -93,6 +97,20 @@ impl Session {
             })
             .collect();
         List::from_names_and_values(keys, values?)
+    }
+
+    // Port of PySession.from_bytes / as_bytes in icechunk-python/src/session.rs.
+    /// Rebuild a session from `as_bytes()`.
+    fn from_bytes(bytes: Raw) -> Result<Self> {
+        let session =
+            icechunk::session::Session::from_bytes(bytes.as_slice()).map_err(err)?;
+        Ok(Self::new(session))
+    }
+
+    /// Serialise the session so another R process can rebuild it with `from_bytes()`.
+    fn as_bytes(&self) -> Result<Raw> {
+        let bytes = self.0.session().blocking_read().as_bytes().map_err(err)?;
+        Ok(Raw::from_bytes(&bytes))
     }
 
     /// check if key exists, return false if no (eg v2 .zarray)

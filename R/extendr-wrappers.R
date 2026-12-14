@@ -80,6 +80,10 @@ Repository$readonly_session <- function(branch = NULL, tag = NULL, snapshot_id =
 #' - `$exists(key)`: `TRUE` or `FALSE`.
 #' - `$list_dir(prefix)`: keys and sub-prefixes directly under `prefix`.
 #' - `$list_prefix(prefix)`: every key under `prefix`, recursively.
+#' - `$as_bytes()`, `Session$from_bytes(raw)`: serialise and rebuild a session, e.g.
+#'   to use it in a fresh R worker process. These use the same session format as
+#'   icechunk-python's pickle hooks. Serialise the bytes, not the Rust pointer;
+#'   forked processes (e.g. `future::multicore`) are not supported.
 #' - `$getsize(key)`: size in bytes.
 #'
 #' To read arrays, wrap the session with [as_pizzarr_store()] or [as_zarr_store()].
@@ -98,6 +102,10 @@ Session$get <- function(key, offset = NULL, length = NULL) .Call(wrap__Session__
 Session$snapshot_id <- function() .Call(wrap__Session__snapshot_id, self)
 
 Session$get_many <- function(keys) .Call(wrap__Session__get_many, self, keys)
+
+Session$from_bytes <- function(bytes) .Call(wrap__Session__from_bytes, bytes)
+
+Session$as_bytes <- function() .Call(wrap__Session__as_bytes, self)
 
 Session$exists <- function(key) .Call(wrap__Session__exists, self, key)
 
