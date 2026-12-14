@@ -102,9 +102,7 @@ impl Session {
     // Port of PySession.from_bytes / as_bytes in icechunk-python/src/session.rs.
     /// Rebuild a session from `as_bytes()`.
     fn from_bytes(bytes: Raw) -> Result<Self> {
-        let session =
-            icechunk::session::Session::from_bytes(bytes.as_slice()).map_err(err)?;
-        Ok(Self::new(session))
+        Store::from_bytes(bytes.as_slice()).map(Self).map_err(err)
     }
 
     /// Serialise the session so another R process can rebuild it with `from_bytes()`.
