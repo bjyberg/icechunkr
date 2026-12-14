@@ -22,4 +22,6 @@ dependencies = [
     "zarr",
     "R6",
     "bit64",
+    "future",
+    "future.apply",
 ]

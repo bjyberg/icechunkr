@@ -141,6 +141,13 @@ force_source = false
 dependencies = []
 
 [[packages]]
+name = "codetools"
+version = "0.2-20"
+source = { builtin = true }
+force_source = false
+dependencies = []
+
+[[packages]]
 name = "commonmark"
 version = "2.0.0"
 source = { repository = "https://packagemanager.posit.co/cran/latest" }
@@ -321,6 +328,27 @@ force_source = false
 dependencies = []
 
 [[packages]]
+name = "future"
+version = "1.82.0"
+source = { repository = "https://packagemanager.posit.co/cran/latest" }
+force_source = false
+dependencies = [
+    { name = "globals", requirement = "(>= 0.18.0)" },
+    { name = "listenv", requirement = "(>= 0.8.0)" },
+    { name = "parallelly", requirement = "(>= 1.44.0)" },
+]
+
+[[packages]]
+name = "future.apply"
+version = "1.21.0"
+source = { repository = "https://packagemanager.posit.co/cran/latest" }
+force_source = false
+dependencies = [
+    { name = "future", requirement = "(>= 1.80.0)" },
+    "globals",
+]
+
+[[packages]]
 name = "generics"
 version = "0.1.4"
 source = { repository = "https://packagemanager.posit.co/cran/latest" }
@@ -363,6 +391,15 @@ version = "0.1.2"
 source = { repository = "https://packagemanager.posit.co/cran/latest" }
 force_source = false
 dependencies = []
+
+[[packages]]
+name = "globals"
+version = "0.20.0"
+source = { repository = "https://packagemanager.posit.co/cran/latest" }
+force_source = false
+dependencies = [
+    "codetools",
+]
 
 [[packages]]
 name = "glue"
@@ -491,6 +528,13 @@ dependencies = [
 ]
 
 [[packages]]
+name = "listenv"
+version = "1.1.0"
+source = { repository = "https://packagemanager.posit.co/cran/latest" }
+force_source = false
+dependencies = []
+
+[[packages]]
 name = "magrittr"
 version = "2.0.5"
 source = { repository = "https://packagemanager.posit.co/cran/latest" }
@@ -543,6 +587,13 @@ dependencies = []
 [[packages]]
 name = "pak"
 version = "0.11.1"
+source = { repository = "https://packagemanager.posit.co/cran/latest" }
+force_source = false
+dependencies = []
+
+[[packages]]
+name = "parallelly"
+version = "1.50.0"
 source = { repository = "https://packagemanager.posit.co/cran/latest" }
 force_source = false
 dependencies = []

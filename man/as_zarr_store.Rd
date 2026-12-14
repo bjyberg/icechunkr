@@ -16,6 +16,13 @@ A \code{zarr::zarr_store}.
 Wraps a read-only \code{Session} in a \code{zarr::zarr_store} so the zarr package can
 open and read arrays from it. Decoding is done by zarr.
 }
+\details{
+Like icechunk-python's pickle hooks, the store carries session bytes and
+reconstructs the session after R unserialises it. Use fresh worker processes
+(e.g. \code{future::multisession}), not forked processes (\code{future::multicore}).
+Parallel array reads also require \code{future.apply} and enough chunks to exceed
+zarr's parallel threshold.
+}
 \examples{
 \dontrun{
 s <- Repository$open("/data/repo")$readonly_session(branch = "main")

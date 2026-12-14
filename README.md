@@ -26,6 +26,12 @@ z <- pizzarr::zarr_open(as_pizzarr_store(s), path = "temp", mode = "r")   # arra
 z <- zarr::zarr$new(as_zarr_store(s))$get_node("/temp")       # or via R-CF/zarr
 ```
 
+For parallel array reads, install `future` and `future.apply` and call
+`future::plan(future::multisession, workers = 2)` before reading. The zarr package
+uses workers for requests above its chunk threshold. Each worker reconstructs
+the same snapshot session from bytes, as icechunk-python does when unpickling.
+Forked workers (`future::multicore`) are not supported.
+
 ## Design
 
 A port of [icechunk-python](https://github.com/earth-mover/icechunk/tree/v2.3.1/icechunk-python)

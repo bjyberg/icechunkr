@@ -139,7 +139,15 @@ impl Session {
     }
 }
 
+// NOTE: R clears external pointers on unserialisation, including in the same
+// process. Unlike Python's __setstate__, R6 has no automatic restore hook.
+#[extendr]
+fn session_is_valid(session: Robj) -> bool {
+    <&Session>::try_from(&session).is_ok()
+}
+
 extendr_module! {
     mod session;
     impl Session;
+    fn session_is_valid;
 }

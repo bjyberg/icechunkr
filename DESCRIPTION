@@ -18,6 +18,8 @@ Depends:
 Config/roxygen2/version: 8.1.1
 Suggests: 
     bit64,
+    future,
+    future.apply,
     jsonlite,
     knitr,
     pizzarr,

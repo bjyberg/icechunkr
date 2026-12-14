@@ -14,6 +14,8 @@ NULL
 #' @useDynLib icechunkr, .registration = TRUE
 NULL
 
+session_is_valid <- function(session) .Call(wrap__session_is_valid, session)
+
 #' Icechunk repository
 #'
 #' A versioned Icechunk repository. Create one with `Repository$open()`.
