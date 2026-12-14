@@ -38,6 +38,7 @@ as_zarr_store <- function(session) {
           private$session$get(key, offset = byte_range)
         }
       },
+      get_many = function(keys) unname(private$session$get_many(keys)),
       exists = function(key) private$session$exists(key),
       list_dir = function(prefix) private$session$list_dir(prefix),
       get_metadata = function(prefix) {
