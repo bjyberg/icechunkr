@@ -6,7 +6,6 @@ use icechunk::config::{
 use icechunk::storage::StorageResult;
 use icechunk::{storage, Storage};
 use std::collections::HashMap;
-use std::path::Path;
 use std::sync::Arc;
 
 type ObjectStore = Arc<dyn Storage + Send + Sync>;
@@ -26,7 +25,11 @@ pub(crate) fn from_url(
         Some((scheme, _)) => {
             return Err(msg(format!("unsupported scheme `{scheme}://`")))
         }
-        None => RT.block_on(storage::new_local_filesystem_storage(Path::new(path))),
+        None => {
+            // Absolute, so sessions restored from bytes work in any directory.
+            let path = std::path::absolute(path).map_err(err)?;
+            RT.block_on(storage::new_local_filesystem_storage(&path))
+        }
     }
     .map_err(err)
 }
